@@ -1,34 +1,52 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import axios from "axios"
+import { useEffect, useState } from "react"
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [programs,setPrograms]=useState([])
+
+const loadPrograms = async () => {
+  const url = 'http://localhost:8000/dhis2-programs'
+const response = await axios.get(url)
+   console.log(response.data)
+  setPrograms(response?.data?.programs || [])
+}
+
+useEffect(()=>{
+  loadPrograms()
+},[])
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+     <div >
+List of the programs
+
+<table className="bg-slate-100 w-full text-left border border-slate-300 m-4 p-2">
+  <thead>
+    <tr className="border border-slate-300 p-2">
+      <th>Program ID</th>
+      <th>Program Name</th>
+      <th>Program Display Name</th>
+      <th>Program Stage Name</th>
+    </tr>
+  </thead>
+  <tbody>
+    {/* Program data will be populated here */}
+    {programs.map((program) => (
+      <tr key={program.id} className="border hover:cursor-pointer border-slate-300 p-4 hover:bg-slate-200 text-sm">
+        <td>{program.id}</td>
+        <td>{program.name}</td>
+        <td>{program.displayName}</td>
+        <td>
+          {program.programStages && program.programStages.length > 0
+            ? program.programStages.map((stage) => stage.stagename).join(" | ")
+            : "N/A"}
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+     </div>
+         </>
   )
 }
 
