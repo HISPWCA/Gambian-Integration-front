@@ -4,11 +4,14 @@ import { useEffect, useState } from "react"
 function App() {
   const [programs,setPrograms]=useState([])
 
-const loadPrograms = async () => {
+const loadPrograms =  () => {
   const url = 'http://localhost:8000/dhis2-programs'
-const response = await axios.get(url)
+axios.get(url).then(response=>{
    console.log(response.data)
   setPrograms(response?.data?.programs || [])
+}).catch(error=>{
+  console.error("Error fetching programs:", error)
+})
 }
 
 useEffect(()=>{
